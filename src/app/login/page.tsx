@@ -60,7 +60,7 @@ export default function LoginPage() {
         <div className="text-center mb-8">
           <div className="mx-auto mb-4 flex justify-center">
             <Image
-              src="/assets/marca/CF_LOGO.png"
+              src="/assets/marca/CF_LOGO.webp"
               alt="ChristiFideles"
               width={1200}
               height={921}

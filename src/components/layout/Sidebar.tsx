@@ -125,7 +125,7 @@ export default function Sidebar({ sidebarOpen, setSidebarOpen }: SidebarProps) {
         <div className="flex items-center justify-between h-16 px-4 border-b border-base-300">
           <div className="flex items-center">
             <Image
-              src="/assets/marca/CF_LOGO_LETRAS.png"
+              src="/assets/marca/CF_LOGO_LETRAS.webp"
               alt="ChristiFideles"
               width={1200}
               height={645}
