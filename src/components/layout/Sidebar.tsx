@@ -127,9 +127,9 @@ export default function Sidebar({ sidebarOpen, setSidebarOpen }: SidebarProps) {
             <Image
               src="/assets/marca/CF_LOGO_LETRAS.png"
               alt="ChristiFideles"
-              width={160}
-              height={40}
-              className="h-8 w-auto"
+              width={1200}
+              height={645}
+              className="h-11 w-auto"
               priority
             />
           </div>

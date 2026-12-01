@@ -62,9 +62,9 @@ export default function LoginPage() {
             <Image
               src="/assets/marca/CF_LOGO.png"
               alt="ChristiFideles"
-              width={120}
-              height={120}
-              className="h-20 w-auto"
+              width={1200}
+              height={921}
+              className="h-32 w-auto"
               priority
             />
           </div>
