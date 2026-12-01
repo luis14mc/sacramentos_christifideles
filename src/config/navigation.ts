@@ -9,6 +9,8 @@ import {
   UserIcon,
   UserCircleIcon,
   ArrowsRightLeftIcon,
+  DocumentArrowDownIcon,
+  DocumentDuplicateIcon,
 } from '@heroicons/react/24/outline';
 
 import { UserPermissions } from '@/hooks/usePermissions';
@@ -19,6 +21,8 @@ export interface NavigationItem {
   icon: React.ComponentType<React.SVGProps<SVGSVGElement>>;
   requiredPermission?: keyof UserPermissions;
   roles?: string[]; // Roles específicos que pueden ver esta opción
+  /** Submenú: el grupo se muestra si el usuario puede ver al menos una opción. */
+  children?: NavigationItem[];
 }
 
 // Configuración completa de navegación con permisos
@@ -79,9 +83,22 @@ export const navigationConfig: NavigationItem[] = [
   },
   {
     name: 'Constancias',
-    href: '/configuracion/constancias',
+    href: '/constancias',
     icon: DocumentTextIcon,
-    requiredPermission: 'canViewConfiguracion'
+    children: [
+      {
+        name: 'Emitir constancia',
+        href: '/constancias',
+        icon: DocumentArrowDownIcon,
+        requiredPermission: 'canGenerateConstancias',
+      },
+      {
+        name: 'Moldes',
+        href: '/configuracion/constancias',
+        icon: DocumentDuplicateIcon,
+        requiredPermission: 'canViewConfiguracion',
+      },
+    ],
   },
   {
     name: 'Consultas entre parroquias',
@@ -104,12 +121,16 @@ export const navigationConfig: NavigationItem[] = [
 ];
 
 // Función para filtrar navegación según permisos
-export function getFilteredNavigation(permissions: UserPermissions): NavigationItem[] {
-  return navigationConfig.filter(item => {
-    if (!item.requiredPermission) {
-      return true; // Elemento público
-    }
-    
-    return permissions[item.requiredPermission];
+export function getFilteredNavigation(
+  permissions: UserPermissions,
+  items: NavigationItem[] = navigationConfig
+): NavigationItem[] {
+  const puedeVer = (item: NavigationItem) => !item.requiredPermission || permissions[item.requiredPermission];
+  return items.flatMap((item) => {
+    if (!puedeVer(item)) return [];
+    if (!item.children) return [item];
+    const hijos = item.children.filter(puedeVer);
+    // Un grupo sin opciones visibles no se muestra.
+    return hijos.length > 0 ? [{ ...item, children: hijos }] : [];
   });
 }

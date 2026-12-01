@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
-import { XMarkIcon } from '@heroicons/react/24/outline';
+import { ChevronDownIcon, XMarkIcon } from '@heroicons/react/24/outline';
 import { usePermissions } from '@/hooks/usePermissions';
 import { getFilteredNavigation } from '@/config/navigation';
 
@@ -68,6 +68,9 @@ export default function Sidebar({ sidebarOpen, setSidebarOpen }: SidebarProps) {
   
   // Obtener navegación filtrada según permisos del usuario
   const navigation = getFilteredNavigation(permissions);
+
+  // Grupos del menú abiertos o cerrados por el usuario (abiertos por defecto).
+  const [gruposAbiertos, setGruposAbiertos] = useState<Record<string, boolean>>({});
 
   // Consultas de otras parroquias pendientes de aprobar (contador en el menú)
   const [consultasPendientes, setConsultasPendientes] = useState(0);
@@ -144,22 +147,69 @@ export default function Sidebar({ sidebarOpen, setSidebarOpen }: SidebarProps) {
         <nav className="flex-1 px-4 py-4 space-y-1 overflow-y-auto">
           {/* Usar navegación filtrada real, fallback a básica solo si es necesario */}
           {(navigation.length > 0 ? navigation : basicNavigation).map((item) => {
+            const cerrarEnMovil = () => {
+              // Cerrar sidebar en móvil después de navegar
+              if (window.innerWidth < 1024) {
+                setSidebarOpen(false);
+              }
+            };
+            const IconComponent = item.icon;
+
+            // Grupo con submenú (p. ej. Constancias → Emitir constancia / Moldes)
+            if ('children' in item && item.children && item.children.length > 0) {
+              const hijoActivo = item.children.some((h) => pathname === h.href || pathname.startsWith(`${h.href}/`));
+              const abierto = gruposAbiertos[item.name] ?? true; // abierto por defecto
+              return (
+                <div key={item.name}>
+                  <button
+                    type="button"
+                    onClick={() => setGruposAbiertos((g) => ({ ...g, [item.name]: !abierto }))}
+                    aria-expanded={abierto}
+                    className={`group flex w-full items-center px-3 py-2 text-sm font-medium rounded-lg transition-colors ${
+                      hijoActivo ? 'text-base-content font-semibold' : 'text-base-content/70 hover:bg-base-200 hover:text-base-content'
+                    }`}
+                  >
+                    <IconComponent className="mr-3 h-5 w-5 flex-shrink-0 text-base-content/50 group-hover:text-base-content/70" />
+                    <span className="truncate">{item.name}</span>
+                    <ChevronDownIcon className={`ml-auto h-4 w-4 transition-transform ${abierto ? 'rotate-180' : ''}`} />
+                  </button>
+                  {abierto && (
+                    <div className="mt-1 space-y-1 pl-6">
+                      {item.children.map((hijo) => {
+                        const activo = pathname === hijo.href;
+                        const HijoIcon = hijo.icon;
+                        return (
+                          <Link
+                            key={hijo.href}
+                            href={hijo.href}
+                            onClick={cerrarEnMovil}
+                            className={`group flex items-center px-3 py-2 text-sm font-medium rounded-lg transition-colors ${
+                              activo
+                                ? 'bg-primary text-primary-content font-semibold shadow-md'
+                                : 'text-base-content/70 hover:bg-base-200 hover:text-base-content'
+                            }`}
+                          >
+                            <HijoIcon className={`mr-3 h-4 w-4 flex-shrink-0 ${activo ? 'text-primary-content' : 'text-base-content/50'}`} />
+                            <span className="truncate">{hijo.name}</span>
+                          </Link>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              );
+            }
+
             // Mejorar lógica de comparación para elementos activos
             const isActive = item.href === '/' 
               ? pathname === '/' || pathname === '/dashboard'
               : pathname === item.href;
-            const IconComponent = item.icon;
             
             return (
               <Link
                 key={item.name}
                 href={item.href}
-                onClick={() => {
-                  // Cerrar sidebar en móvil después de navegar
-                  if (window.innerWidth < 1024) {
-                    setSidebarOpen(false);
-                  }
-                }}
+                onClick={cerrarEnMovil}
                 className={`group flex items-center px-3 py-2 text-sm font-medium rounded-lg transition-colors ${
                   isActive
                     ? 'bg-primary text-primary-content font-semibold shadow-md'
