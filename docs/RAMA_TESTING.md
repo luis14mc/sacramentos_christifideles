@@ -68,6 +68,13 @@ Cada push a `testing` corre `.github/workflows/testing-seed.yml`: carga el seed 
 - [ ] **Imprimir en papel de la Curia** sobre una hoja real: medir que el texto quede debajo del membrete (escala 100 %, carta).
 - [ ] Revisar la bitácora: firmante y tipo de papel registrados.
 
+**Menú Constancias (feature/constancias-menu)**
+- [ ] Como administrador: el menú muestra Constancias → Emitir constancia y Moldes.
+- [ ] Como secretaria: solo aparece Emitir constancia.
+- [ ] En Emitir constancia: buscar por nombre, por DNI y por número de libro en los cuatro sacramentos.
+- [ ] Seleccionar una partida e imprimirla; cambiar a otra partida y confirmar que se imprime la nueva.
+- [ ] Paginación con los 160 bautismos.
+
 **Volumen y permisos**
 - [ ] Búsquedas por nombre, DNI, libro y registro con cientos de resultados; paginación.
 - [ ] Libros: recorrer libros 101–104 de cada sacramento.
