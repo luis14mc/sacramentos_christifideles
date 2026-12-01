@@ -4,6 +4,9 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). F
 
 ## [Sin publicar]
 ### Agregado
+- Menú **Constancias** con submenú: **Emitir constancia** (nueva pantalla `/constancias`: elegir sacramento, buscar por nombre, DNI, libro o registro, y descargar o imprimir en papel de la Curia) y **Moldes** (antes "Constancias" en Configuración). La secretaria ya ve la opción de emitir; los moldes siguen siendo solo para quien administra la configuración.
+
+### Agregado
 - Certificaciones con el formato de la Arquidiócesis de Tegucigalpa: título "Certificación de …", transcripción literal de la partida (libro, folio, número, padres, padrinos, lugar y fecha de nacimiento), fechas en letras, "Es conforme al original", cierre con la ciudad de la parroquia y observaciones (nota marginal). Tamaño carta.
 - Firma del párroco o del vicario parroquial: nuevo campo "Vicario parroquial" en Datos de la parroquia, elección al emitir y registro en la bitácora. Sin firmante configurado no se emiten certificaciones (409).
 - Botón **Imprimir en papel de la Curia**: genera la certificación sin encabezado (el papel sellado ya trae el membrete), con el texto desde 170 pt (o el margen de la hoja membretada configurada) y abre el diálogo de impresión. Parámetro `?papel=curia`; queda en la bitácora.
