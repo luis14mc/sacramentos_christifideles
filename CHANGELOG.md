@@ -3,6 +3,9 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Fechas en hora de Honduras. Números de PR de `luis14mc/sacramentos_christifideles`.
 
 ## [Sin publicar]
+### Cambiado
+- Nueva identidad visual: logos actualizados en el menú lateral, el inicio de sesión, el ícono del navegador (favicon) y el ícono del teléfono. Originales en `docs/marca/`.
+
 ### Agregado
 - Menú **Constancias** con submenú: **Emitir constancia** (nueva pantalla `/constancias`: elegir sacramento, buscar por nombre, DNI, libro o registro, y descargar o imprimir en papel de la Curia) y **Moldes** (antes "Constancias" en Configuración). La secretaria ya ve la opción de emitir; los moldes siguen siendo solo para quien administra la configuración.
 

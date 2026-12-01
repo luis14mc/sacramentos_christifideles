@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   icons: {
     icon: '/assets/marca/favicon.ico',
     shortcut: '/assets/marca/favicon-32x32.png',
-    apple: '/assets/marca/CF_LOGO_IMG.png',
+    apple: '/assets/marca/apple-touch-icon.png',
   },
 };
 
