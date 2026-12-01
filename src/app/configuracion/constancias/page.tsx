@@ -111,7 +111,7 @@ export default function ConstanciasPage() {
       <div className="space-y-6">
         <PageHeader
           icon={<DocumentTextIcon className="h-6 w-6 text-primary" />}
-          title="Constancias"
+          title="Moldes de constancias"
           subtitle="Molde PDF por sacramento: con campos rellenables o como hoja membretada."
         />
 
