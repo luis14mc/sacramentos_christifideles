@@ -18,12 +18,12 @@ export default function ChristiFidelesLogo({
   size = 'md',
   className = '' 
 }: ChristiFidelesLogoProps) {
-  let logoSrc = '/assets/marca/CF_LOGO.png';
+  let logoSrc = '/assets/marca/CF_LOGO.webp';
   
   if (variant === 'img') {
-    logoSrc = '/assets/marca/CF_LOGO_IMG.png';
+    logoSrc = '/assets/marca/CF_LOGO_IMG.webp';
   } else if (variant === 'letras') {
-    logoSrc = '/assets/marca/CF_LOGO_LETRAS.png';
+    logoSrc = '/assets/marca/CF_LOGO_LETRAS.webp';
   }
   
   return (
