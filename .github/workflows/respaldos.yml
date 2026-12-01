@@ -12,14 +12,17 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        base: [loarque, cerrogrande, hub]
+        # Lista de bases desde la variable de repositorio BACKUP_BASES (JSON), p. ej.
+        # ["LOARQUE","CERROGRANDE","HUB","SAN_JOSE_OBRERO"]. Cada código necesita el
+        # secret BACKUP_DB_URL_<CODIGO>. Sin la variable se respaldan las 3 bases iniciales.
+        # Alta de una parroquia: docs/MANUAL_INSTALACION.md §6.
+        base: ${{ fromJSON(vars.BACKUP_BASES || '["LOARQUE","CERROGRANDE","HUB"]') }}
 
     steps:
-      - name: Validar secrets obligatorios
+      - name: Validar secrets obligatorios (${{ matrix.base }})
         env:
-          BACKUP_DB_URL_LOARQUE: ${{ secrets.BACKUP_DB_URL_LOARQUE }}
-          BACKUP_DB_URL_CERROGRANDE: ${{ secrets.BACKUP_DB_URL_CERROGRANDE }}
-          BACKUP_DB_URL_HUB: ${{ secrets.BACKUP_DB_URL_HUB }}
+          BASE: ${{ matrix.base }}
+          DB_URL: ${{ secrets[format('BACKUP_DB_URL_{0}', matrix.base)] }}
           BACKUP_AGE_PUBLIC_KEY: ${{ secrets.BACKUP_AGE_PUBLIC_KEY }}
           BACKUP_S3_ENDPOINT: ${{ secrets.BACKUP_S3_ENDPOINT }}
           BACKUP_S3_BUCKET: ${{ secrets.BACKUP_S3_BUCKET }}
@@ -27,9 +30,13 @@ jobs:
           BACKUP_S3_SECRET_KEY: ${{ secrets.BACKUP_S3_SECRET_KEY }}
         run: |
           set -euo pipefail
+          if ! [[ "$BASE" =~ ^[A-Z0-9_]+$ ]]; then
+            echo "Código de base inválido en BACKUP_BASES: '$BASE' (solo MAYÚSCULAS, dígitos y _)."
+            exit 1
+          fi
           missing=()
-          for name in BACKUP_DB_URL_LOARQUE BACKUP_DB_URL_CERROGRANDE BACKUP_DB_URL_HUB \
-            BACKUP_AGE_PUBLIC_KEY BACKUP_S3_ENDPOINT BACKUP_S3_BUCKET \
+          [ -n "${DB_URL:-}" ] || missing+=("BACKUP_DB_URL_${BASE}")
+          for name in BACKUP_AGE_PUBLIC_KEY BACKUP_S3_ENDPOINT BACKUP_S3_BUCKET \
             BACKUP_S3_ACCESS_KEY BACKUP_S3_SECRET_KEY; do
             if [ -z "${!name:-}" ]; then
               missing+=("$name")
@@ -44,19 +51,14 @@ jobs:
         id: db
         env:
           BASE: ${{ matrix.base }}
-          BACKUP_DB_URL_LOARQUE: ${{ secrets.BACKUP_DB_URL_LOARQUE }}
-          BACKUP_DB_URL_CERROGRANDE: ${{ secrets.BACKUP_DB_URL_CERROGRANDE }}
-          BACKUP_DB_URL_HUB: ${{ secrets.BACKUP_DB_URL_HUB }}
+          DB_URL: ${{ secrets[format('BACKUP_DB_URL_{0}', matrix.base)] }}
         run: |
           set -euo pipefail
-          case "$BASE" in
-            loarque) url="$BACKUP_DB_URL_LOARQUE" ;;
-            cerrogrande) url="$BACKUP_DB_URL_CERROGRANDE" ;;
-            hub) url="$BACKUP_DB_URL_HUB" ;;
-            *) echo "Base desconocida: $BASE"; exit 1 ;;
-          esac
-          echo "::add-mask::$url"
-          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "::add-mask::$DB_URL"
+          echo "url=$DB_URL" >> "$GITHUB_OUTPUT"
+          # Carpeta en R2 en minúsculas y con guiones (LOARQUE → loarque, SAN_JOSE → san-jose).
+          carpeta="$(printf '%s' "$BASE" | tr 'A-Z_' 'a-z-')"
+          echo "carpeta=$carpeta" >> "$GITHUB_OUTPUT"
 
       - name: Verificar AWS CLI preinstalado
         run: |
@@ -102,7 +104,7 @@ jobs:
       - name: pg_dump, verificar tablas críticas y cifrar
         id: dump
         env:
-          BASE: ${{ matrix.base }}
+          BASE: ${{ steps.db.outputs.carpeta }}
           DATABASE_URL: ${{ steps.db.outputs.url }}
           BACKUP_AGE_PUBLIC_KEY: ${{ secrets.BACKUP_AGE_PUBLIC_KEY }}
         run: |

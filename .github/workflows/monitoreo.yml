@@ -9,30 +9,47 @@ jobs:
   healthcheck:
     runs-on: ubuntu-latest
     steps:
-      - name: Validar variables de monitoreo (repository variables)
+      - name: Armar la lista de servicios (repository variables)
+        id: lista
         env:
+          # Recomendado: MONITOREO_SERVICIOS (JSON), una entrada por servicio, p. ej.
+          # [{"nombre":"Loarque","url":"https://…","tipo":"parroquia"},{"nombre":"Hub","url":"https://…","tipo":"hub"}]
+          # Alta de una parroquia: docs/MANUAL_INSTALACION.md §6.
+          MONITOREO_SERVICIOS: ${{ vars.MONITOREO_SERVICIOS }}
+          # Compatibilidad con la configuración inicial (3 variables sueltas).
           MONITOREO_URL_LOARQUE: ${{ vars.MONITOREO_URL_LOARQUE }}
           MONITOREO_URL_CERROGRANDE: ${{ vars.MONITOREO_URL_CERROGRANDE }}
           MONITOREO_URL_HUB: ${{ vars.MONITOREO_URL_HUB }}
         run: |
           set -euo pipefail
-          missing=()
-          for name in MONITOREO_URL_LOARQUE MONITOREO_URL_CERROGRANDE MONITOREO_URL_HUB; do
-            if [ -z "${!name:-}" ]; then
-              missing+=("$name")
-            fi
-          done
-          if [ "${#missing[@]}" -gt 0 ]; then
-            echo "Faltan variables del repositorio: ${missing[*]}"
-            exit 1
-          fi
+          python3 - <<'PY' > /tmp/servicios.txt
+          import json, os, sys
+          crudo = (os.environ.get("MONITOREO_SERVICIOS") or "").strip()
+          if crudo:
+              try:
+                  servicios = json.loads(crudo)
+              except json.JSONDecodeError as e:
+                  sys.exit(f"MONITOREO_SERVICIOS no es JSON válido: {e}")
+          else:
+              servicios = [
+                  {"nombre": "Loarque", "url": os.environ.get("MONITOREO_URL_LOARQUE", ""), "tipo": "parroquia"},
+                  {"nombre": "Cerro Grande", "url": os.environ.get("MONITOREO_URL_CERROGRANDE", ""), "tipo": "parroquia"},
+                  {"nombre": "Hub", "url": os.environ.get("MONITOREO_URL_HUB", ""), "tipo": "hub"},
+              ]
+          faltan = [s.get("nombre", "?") for s in servicios if not str(s.get("url", "")).strip()]
+          if not servicios or faltan:
+              sys.exit("Falta configurar la URL de: " + (", ".join(faltan) or "ningún servicio definido"))
+          for s in servicios:
+              tipo = s.get("tipo", "parroquia")
+              if tipo not in ("parroquia", "hub"):
+                  sys.exit(f"Tipo inválido para {s['nombre']}: {tipo} (parroquia | hub)")
+              print(f"{s['nombre']}|{s['url'].strip()}|{tipo}")
+          PY
+          echo "Servicios a vigilar: $(wc -l < /tmp/servicios.txt)"
 
-      - name: Comprobar salud de los 3 servicios
+      - name: Comprobar salud de los servicios
         id: check
         env:
-          MONITOREO_URL_LOARQUE: ${{ vars.MONITOREO_URL_LOARQUE }}
-          MONITOREO_URL_CERROGRANDE: ${{ vars.MONITOREO_URL_CERROGRANDE }}
-          MONITOREO_URL_HUB: ${{ vars.MONITOREO_URL_HUB }}
           ALERTA_WEBHOOK_URL: ${{ secrets.ALERTA_WEBHOOK_URL }}
         run: |
           set -euo pipefail
@@ -97,12 +114,15 @@ jobs:
           }
 
           failures=()
-          check_service "Loarque" "$MONITOREO_URL_LOARQUE" "parroquia"
-          check_service "Cerro Grande" "$MONITOREO_URL_CERROGRANDE" "parroquia"
-          check_service "Hub" "$MONITOREO_URL_HUB" "hub"
+          total=0
+          while IFS='|' read -r nombre url tipo; do
+            [ -n "$nombre" ] || continue
+            total=$((total + 1))
+            check_service "$nombre" "$url" "$tipo"
+          done < /tmp/servicios.txt
 
           if [ "${#failures[@]}" -eq 0 ]; then
-            echo "Monitoreo OK — ${hora_hn} (Honduras). Los 3 servicios respondieron bien."
+            echo "Monitoreo OK — ${hora_hn} (Honduras). Los ${total} servicios respondieron bien."
             exit 0
           fi
 

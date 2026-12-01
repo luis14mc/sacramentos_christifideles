@@ -1,6 +1,6 @@
 # Alta de una parroquia nueva
 
-Checklist de punta a punta para sumar una parroquia. Detalle técnico de cada paso en [RAILWAY_DEPLOYMENT.md](RAILWAY_DEPLOYMENT.md). Tiempo estimado: 2 horas, más la capacitación.
+Checklist resumida para sumar una parroquia. **La guía completa, con todas las variables y su explicación, es [MANUAL_INSTALACION.md](MANUAL_INSTALACION.md).** Tiempo estimado: 2 horas, más la capacitación.
 
 ## 0. Datos que pedir a la parroquia
 - [ ] Nombre oficial, dirección, teléfono, email.
@@ -19,7 +19,7 @@ Defina el **código** de la instancia: minúsculas y guiones, estable para siemp
 
 | Variable | Valor |
 |---|---|
-| `DATABASE_URL`, `DIRECT_URL` | `${{Postgres.DATABASE_URL}}` |
+| `DATABASE_URL`, `DIRECT_URL` | `${{Postgres.DATABASE_URL}}` (las dos; sin `DIRECT_URL` no arranca) |
 | `NEXTAUTH_URL` | URL pública final (con `https://`, sin `/` final) |
 | `NEXTAUTH_SECRET` | `openssl rand -base64 32` — **nuevo**, no reutilizar |
 | `SEED_SUPERADMIN_EMAIL` / `SEED_SUPERADMIN_PASSWORD` | primer admin de la parroquia |
@@ -41,15 +41,16 @@ Defina el **código** de la instancia: minúsculas y guiones, estable para siemp
 - [ ] El semáforo del panel del hub queda en verde.
 - [ ] Consulta de prueba ida y vuelta con otra parroquia.
 
-## 4. Respaldos
-El workflow `.github/workflows/respaldos.yml` tiene la lista de bases **escrita en el código**:
-- [ ] Rama `chore/respaldos-<codigo>`: agregar la base a `matrix.base`, su `case` y el secret `BACKUP_DB_URL_<CODIGO>`; también en `scripts/restaurar-prueba.sh`.
-- [ ] Cargar el secret `BACKUP_DB_URL_<CODIGO>` en GitHub.
-- [ ] Correr el workflow a mano (`workflow_dispatch`) y confirmar el archivo en R2.
+## 4. Respaldos y monitoreo (sin cambiar código)
+Detalle en [MANUAL_INSTALACION.md §6](MANUAL_INSTALACION.md#6-respaldos-y-monitoreo).
+- [ ] Secret `BACKUP_DB_URL_<CODIGO>` en GitHub con la `DATABASE_PUBLIC_URL` del Postgres de la parroquia.
+- [ ] Agregar `<CODIGO>` a la variable de GitHub `BACKUP_BASES`.
+- [ ] Agregar la parroquia a la variable de GitHub `MONITOREO_SERVICIOS`.
+- [ ] Correr a mano los workflows de respaldos y de monitoreo; confirmar el archivo en R2.
 - [ ] Prueba de restauración anotada en [BACKUP_RESTORE_RUNBOOK.md](BACKUP_RESTORE_RUNBOOK.md).
 
 ## 5. Configuración en la app (con el párroco)
-- [ ] Datos de la parroquia: revisar nombre (que no quede el de otra), párroco que firma y logo.
+- [ ] Datos de la parroquia: revisar nombre (que no quede el de otra), párroco y vicario que firman, y logo.
 - [ ] Sectores y capillas.
 - [ ] Sacerdotes que celebran.
 - [ ] Molde por sacramento + constancia de prueba de cada uno.

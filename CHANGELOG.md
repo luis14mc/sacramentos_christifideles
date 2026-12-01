@@ -3,6 +3,12 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Fechas en hora de Honduras. Números de PR de `luis14mc/sacramentos_christifideles`.
 
 ## [Sin publicar]
+### Cambiado
+- Respaldos y monitoreo configurables sin tocar código: lista de bases en la variable de GitHub `BACKUP_BASES` (secret `BACKUP_DB_URL_<CODIGO>` por base) y servicios a vigilar en `MONITOREO_SERVICIOS` (JSON). Compatible con la configuración anterior.
+
+### Documentación
+- `docs/MANUAL_INSTALACION.md`: manual completo de instalación con todas las variables de Railway y GitHub, configuración única, alta por parroquia, variables prohibidas en producción, problemas comunes y hoja de registro.
+
 ### Agregado
 - Menú **Constancias** con submenú: **Emitir constancia** (nueva pantalla `/constancias`: elegir sacramento, buscar por nombre, DNI, libro o registro, y descargar o imprimir en papel de la Curia) y **Moldes** (antes "Constancias" en Configuración). La secretaria ya ve la opción de emitir; los moldes siguen siendo solo para quien administra la configuración.
 

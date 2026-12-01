@@ -44,7 +44,7 @@ Ver [`adr/`](adr/): base por parroquia (002), centralizador en `hub` (003), cons
 | 6 | Cargar en cada parroquia: nombre del párroco, logo y hoja membretada | PO | Por confirmar |
 | 7 | Guardar `HUB_CLAVE_MAESTRA` y la llave privada age fuera de Railway y de GitHub | PO | Por confirmar |
 | 8 | Capacitar a las secretarias con el [manual](MANUAL_USUARIO.md) | PO | Pendiente |
-| 18 | Crear las variables de repositorio `MONITOREO_URL_LOARQUE`, `MONITOREO_URL_CERROGRANDE` y `MONITOREO_URL_HUB`; opcionalmente, el secret `ALERTA_WEBHOOK_URL` | PO | Pendiente |
+| 18 | Crear la variable de repositorio `MONITOREO_SERVICIOS` con las 2 parroquias y el hub ([manual §6.2](MANUAL_INSTALACION.md#62-monitoreo-cada-15-minutos)); opcionalmente, el secret `ALERTA_WEBHOOK_URL` | PO | Pendiente |
 
 ### 🟡 Definiciones pendientes del PO
 | # | Tema | Estado |
@@ -74,7 +74,7 @@ Ver [`adr/`](adr/): base por parroquia (002), centralizador en `hub` (003), cons
 | Respaldos sin activar | Pérdida de datos reales | Tareas 1 y 2 antes de cargar datos reales |
 | Pérdida de `HUB_CLAVE_MAESTRA` | Re-registrar todas las parroquias | Guardarla fuera de Railway (tarea 7) |
 | Pérdida de la llave privada age | Respaldos ilegibles | Dos copias offline (tarea 7) |
-| Workflow de monitoreo sin variables configuradas | Una caída pasa desapercibida | Crear `MONITOREO_URL_LOARQUE`, `MONITOREO_URL_CERROGRANDE` y `MONITOREO_URL_HUB`; opcionalmente `ALERTA_WEBHOOK_URL`; mientras tanto, revisar `/api/health` |
+| Workflow de monitoreo sin variables configuradas | Una caída pasa desapercibida | Crear `MONITOREO_SERVICIOS`; opcionalmente `ALERTA_WEBHOOK_URL`; mientras tanto, revisar `/api/health` |
 | Un solo PO aprueba todo | Cuello de botella | Priorizar con esta tabla |
 
 ## 7. Dónde está cada cosa

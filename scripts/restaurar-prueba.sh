@@ -1,24 +1,22 @@
 #!/usr/bin/env bash
 # Restauración de prueba desde el último respaldo cifrado en R2.
-# Uso: BASE=loarque|cerrogrande|hub  RESTORE_DATABASE_URL=...  AGE_PRIVATE_KEY=...  \
-#      BACKUP_S3_* ...  ./scripts/restaurar-prueba.sh
+# Uso: ./scripts/restaurar-prueba.sh <carpeta>   (loarque, cerrogrande, hub, san-jose-obrero…)
+#      con RESTORE_DATABASE_URL, AGE_PRIVATE_KEY, BACKUP_S3_* y TODAS las BACKUP_DB_URL_*
+#      de producción exportadas (el script se niega a restaurar sobre cualquiera de ellas).
 set -euo pipefail
 
 BASE="${1:-${BASE:-}}"
 if [ -z "$BASE" ]; then
-  echo "Uso: $0 <loarque|cerrogrande|hub>" >&2
+  echo "Uso: $0 <carpeta>   (loarque, cerrogrande, hub, san-jose-obrero…)" >&2
   echo "Variables: RESTORE_DATABASE_URL, AGE_PRIVATE_KEY, BACKUP_S3_ENDPOINT, BACKUP_S3_BUCKET," >&2
-  echo "BACKUP_S3_ACCESS_KEY, BACKUP_S3_SECRET_KEY, BACKUP_DB_URL_LOARQUE, BACKUP_DB_URL_CERROGRANDE, BACKUP_DB_URL_HUB" >&2
+  echo "BACKUP_S3_ACCESS_KEY, BACKUP_S3_SECRET_KEY y todas las BACKUP_DB_URL_<CODIGO> de producción" >&2
   exit 1
 fi
 
-case "$BASE" in
-  loarque | cerrogrande | hub) ;;
-  *)
-    echo "Base inválida: $BASE" >&2
-    exit 1
-    ;;
-esac
+if ! [[ "$BASE" =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]]; then
+  echo "Carpeta inválida: $BASE (minúsculas, dígitos y guiones, como en R2)" >&2
+  exit 1
+fi
 
 require_var() {
   if [ -z "${!1:-}" ]; then
@@ -28,10 +26,14 @@ require_var() {
 }
 
 for v in RESTORE_DATABASE_URL AGE_PRIVATE_KEY BACKUP_S3_ENDPOINT BACKUP_S3_BUCKET \
-  BACKUP_S3_ACCESS_KEY BACKUP_S3_SECRET_KEY BACKUP_DB_URL_LOARQUE BACKUP_DB_URL_CERROGRANDE \
-  BACKUP_DB_URL_HUB; do
+  BACKUP_S3_ACCESS_KEY BACKUP_S3_SECRET_KEY; do
   require_var "$v"
 done
+
+# La URL de producción de ESTA base es obligatoria (carpeta san-jose → BACKUP_DB_URL_SAN_JOSE).
+propia="BACKUP_DB_URL_$(printf '%s' "$BASE" | tr 'a-z-' 'A-Z_')"
+require_var "$propia"
+mapfile -t urls_produccion < <(compgen -v BACKUP_DB_URL_ || true)
 
 normalize_url() {
   # Compara host:puerto/ruta sin credenciales ni esquema (postgres vs postgresql)
@@ -50,11 +52,11 @@ PY
 }
 
 restore_norm="$(normalize_url "$RESTORE_DATABASE_URL")"
-for label in LOARQUE CERROGRANDE HUB; do
-  var="BACKUP_DB_URL_${label}"
+for var in "${urls_produccion[@]}"; do
+  [ -n "${!var:-}" ] || continue
   prod_norm="$(normalize_url "${!var}")"
   if [ "$restore_norm" = "$prod_norm" ]; then
-    echo "RESTORE_DATABASE_URL apunta a la misma base que BACKUP_DB_URL_${label}. Abortando." >&2
+    echo "RESTORE_DATABASE_URL apunta a la misma base que ${var}. Abortando." >&2
     exit 1
   fi
 done

@@ -23,7 +23,7 @@ Actualizado: 2026-11-10. Si un documento no está aquí, está en [`archivo/`](a
 | Documento | Contenido |
 |---|---|
 | [RAILWAY_DEPLOYMENT.md](RAILWAY_DEPLOYMENT.md) | Despliegue y variables en Railway |
-| [ALTA_NUEVA_PARROQUIA.md](ALTA_NUEVA_PARROQUIA.md) | Sumar una parroquia, paso a paso |
+| [MANUAL_INSTALACION.md](MANUAL_INSTALACION.md) (completo, todas las variables) · [ALTA_NUEVA_PARROQUIA.md](ALTA_NUEVA_PARROQUIA.md) | Sumar una parroquia, paso a paso |
 | [BACKUP_RESTORE_RUNBOOK.md](BACKUP_RESTORE_RUNBOOK.md) | Respaldos automáticos y restauración |
 | [RUNBOOK_INCIDENTES.md](RUNBOOK_INCIDENTES.md) | Qué hacer si algo se cae |
 | [MIGRATIONS_PRISMA.md](MIGRATIONS_PRISMA.md) | Cómo crear y aplicar migraciones |

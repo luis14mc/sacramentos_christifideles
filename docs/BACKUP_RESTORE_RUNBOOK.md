@@ -52,7 +52,7 @@ Railway puede tener sus propios respaldos del volumen según el plan contratado.
 ## Respaldos automáticos
 
 ### Qué hace el pipeline
-El workflow `.github/workflows/respaldos.yml` respalda **tres bases** (Loarque, Cerro Grande, hub) cada día a las **02:00 Honduras** (08:00 UTC) o bajo demanda (`workflow_dispatch`).
+El workflow `.github/workflows/respaldos.yml` respalda cada día a las **02:00 Honduras** (08:00 UTC), o bajo demanda (`workflow_dispatch`), las bases listadas en la variable de GitHub **`BACKUP_BASES`** (JSON, p. ej. `["LOARQUE","CERROGRANDE","HUB"]`; si no existe, esas tres). Cada código `X` necesita el secret `BACKUP_DB_URL_X`. Alta de una parroquia: [MANUAL_INSTALACION.md §6](MANUAL_INSTALACION.md#6-respaldos-y-monitoreo).
 
 Por cada base:
 1. Conecta con la URL del secret correspondiente.
@@ -86,9 +86,10 @@ age-keygen -o christifideles-backup.txt
 
 | Secret | Uso |
 |--------|-----|
-| `BACKUP_DB_URL_LOARQUE` | URL Postgres producción Cristo Resucitado |
+| `BACKUP_DB_URL_LOARQUE` | URL **pública** (`DATABASE_PUBLIC_URL`, `…proxy.rlwy.net`) del Postgres de Cristo Resucitado |
 | `BACKUP_DB_URL_CERROGRANDE` | URL Postgres producción Cerro Grande |
 | `BACKUP_DB_URL_HUB` | URL Postgres centralizador (rama `hub`) |
+| `BACKUP_DB_URL_<CODIGO>` | Una por cada parroquia nueva (código en `BACKUP_BASES`) |
 | `BACKUP_AGE_PUBLIC_KEY` | Cifrado en el workflow |
 | `BACKUP_S3_ENDPOINT` | Endpoint R2 |
 | `BACKUP_S3_BUCKET` | Nombre del bucket |
@@ -104,7 +105,7 @@ age-keygen -o christifideles-backup.txt
 6. Ejecutar:
 
 ```bash
-./scripts/restaurar-prueba.sh loarque   # o cerrogrande / hub
+./scripts/restaurar-prueba.sh loarque   # o la carpeta de R2: cerrogrande, hub, san-jose-obrero…
 ```
 
 7. Revisar conteos impresos al final y ejecutar smoke (`/api/health`, login de prueba).
