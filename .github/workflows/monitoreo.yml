@@ -1,8 +1,7 @@
 name: Monitoreo de salud
 
 on:
-  schedule:
-    - cron: '*/15 * * * *'
+  # Solo manual: sin ejecución programada para no consumir minutos ni llenar el correo.
   workflow_dispatch:
 
 jobs:
